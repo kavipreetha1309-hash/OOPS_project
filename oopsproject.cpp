@@ -16,7 +16,11 @@
 using namespace std;
 
 const string DATA_DIR = "data";
-const string ADMIN_SECRET_KEY = "ADMIN123KEY";
+
+inline string configuredAdminSecretKey() {
+    const char* key = getenv("ADMIN_SECRET_KEY");
+    return key == nullptr ? "" : string(key);
+}
 
 // Forward Declarations
 class Challenge;
@@ -606,7 +610,6 @@ public:
     void load() {
         ifstream in("users.db");
         if (!in) {
-            createDefaultStaff();
             save();
             return;
         }
@@ -620,25 +623,6 @@ public:
                 users.push_back(u);
             }
         }
-        bool staffExists = false;
-        for (const auto& u : users)
-            if (u.getRole() == Role::STAFF)
-                staffExists = true;
-        if (!staffExists) {
-            createDefaultStaff();
-            save();
-        }
-    }
-
-    void createDefaultStaff() {
-        users.emplace_back(
-            "ST001",
-            "admin",
-            "admin123",
-            "System Administrator",
-            "admin@codequest.com",
-            Role::STAFF
-        );
     }
 
     bool usernameExists(const string& username) const {
@@ -686,7 +670,8 @@ public:
                        const string& name,
                        const string& email,
                        const string& secretKey) {
-        if (secretKey != ADMIN_SECRET_KEY) {
+        const string expectedSecret = configuredAdminSecretKey();
+        if (expectedSecret.empty() || secretKey != expectedSecret) {
             cout << "Invalid Staff Master Secret Key. Registration denied.\n";
             return false;
         }

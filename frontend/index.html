@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIT Code Quest — Cyber-Academic C++ Coding Judge</title>
+
+  <!-- Cyber-Academic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS with Cyber-Academic Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
+            },
+            colors: {
+              cyber: { void: '#050814', base: '#080D1C', surface: '#0D1528', card: '#101A33' },
+              student: { DEFAULT: '#00D4FF', bright: '#38E8FF', deep: '#0284C7' },
+              staff: { DEFAULT: '#10B981', bright: '#34D399', deep: '#047857' },
+            },
+            boxShadow: {
+              'neon-blue': '0 0 0 1px rgba(0,212,255,0.28), 0 0 28px rgba(0,212,255,0.18)',
+              'neon-emerald': '0 0 0 1px rgba(16,185,129,0.28), 0 0 28px rgba(16,185,129,0.18)',
+            },
+          },
+        },
+      };
+    }
+  </script>
+
+  <!-- Custom Cyber-Academic Styling -->
+  <link rel="stylesheet" href="./css/cyber-academic.css" />
+
+  <!-- React 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Chart.js 4 for Staff Analytics Suite -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Monaco Editor Loader (VS Code Engine) -->
+  <script>
+    window.__monacoReady = false;
+    window.__monacoCallbacks = [];
+    window.loadMonaco = function (cb) {
+      if (window.monaco && window.monaco.editor) {
+        cb(window.monaco);
+        return;
+      }
+      window.__monacoCallbacks.push(cb);
+      if (window.__monacoLoading) return;
+      window.__monacoLoading = true;
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs/loader.min.js';
+      script.onload = function () {
+        if (!window.require) {
+          window.__monacoCallbacks.forEach((fn) => fn(null));
+          window.__monacoCallbacks = [];
+          return;
+        }
+        window.require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.49.0/min/vs' } });
+        window.require(['vs/editor/editor.main'], function () {
+          window.__monacoReady = true;
+          window.__monacoCallbacks.forEach((fn) => fn(window.monaco));
+          window.__monacoCallbacks = [];
+        }, function () {
+          window.__monacoCallbacks.forEach((fn) => fn(null));
+          window.__monacoCallbacks = [];
+        });
+      };
+      script.onerror = function () {
+        window.__monacoCallbacks.forEach((fn) => fn(null));
+        window.__monacoCallbacks = [];
+      };
+      document.head.appendChild(script);
+    };
+  </script>
+</head>
+<body class="theme-student antialiased selection:bg-cyan-400/30 selection:text-cyan-200">
+  <div class="cyber-backdrop"></div>
+  <div class="cyber-grid"></div>
+  <div id="root" class="relative z-10 min-h-screen flex flex-col"></div>
+
+  <!-- Core Client Libraries -->
+  <script src="./js/api.js"></script>
+  <script src="./js/icons.js"></script>
+
+  <!-- UI Components -->
+  <script src="./js/components/Navbar.js"></script>
+  <script src="./js/components/AuthPortal.js"></script>
+  <script src="./js/components/ResultTerminal.js"></script>
+  <script src="./js/components/CodingIDE.js"></script>
+  <script src="./js/components/StudentDashboard.js"></script>
+  <script src="./js/components/PracticeLibrary.js"></script>
+  <script src="./js/components/Leaderboard.js"></script>
+  <script src="./js/components/SubmissionHistory.js"></script>
+  <script src="./js/components/StaffAnalytics.js"></script>
+
+  <!-- App Bootstrap -->
+  <script src="./js/app.js"></script>
+</body>
+</html>

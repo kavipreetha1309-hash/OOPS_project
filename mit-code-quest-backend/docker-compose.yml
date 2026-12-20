@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-codequest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-mit_code_quest}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codequest} -d ${POSTGRES_DB:-mit_code_quest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sandbox-image:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile.cpp-sandbox
+    image: mit-codequest/cpp-sandbox:latest
+    command: ["true"]
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:8080
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY:?Set ADMIN_SECRET_KEY in .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-codequest}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-mit_code_quest}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4000:4000"
+
+  # Horizontally scalable Judge Engine worker pool (scale with: docker compose up --scale judge-worker=6)
+  judge-worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "dist/src/workers/judge.worker.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-image:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      WORKER_CONCURRENCY: 4
+      SANDBOX_MODE: docker
+      JUDGE_DOCKER_IMAGE: mit-codequest/cpp-sandbox:latest
+      JUDGE_SECCOMP_PATH: /app/sandbox/seccomp-cpp.json
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY:?Set ADMIN_SECRET_KEY in .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-codequest}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-mit_code_quest}
+      REDIS_URL: redis://redis:6379
+    volumes:
+      # Required to launch ephemeral sibling sandbox containers with --network=none & seccomp
+      # For maximum production isolation, prefer Docker-in-Docker (rootless dind) or Isolate inside privileged worker VMs.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
+
+volumes:
+  pg_data:
+  redis_data:

@@ -1,0 +1,22 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "defaultErrnoRet": 1,
+  "architectures": ["SCMP_ARCH_X86_64", "SCMP_ARCH_AARCH64"],
+  "syscalls": [
+    {
+      "names": [
+        "read", "write", "readv", "writev", "pread64",
+        "openat", "close", "fstat", "newfstatat", "statx", "lseek", "access", "faccessat", "faccessat2",
+        "mmap", "mprotect", "munmap", "mremap", "brk",
+        "rt_sigaction", "rt_sigprocmask", "rt_sigreturn", "sigaltstack",
+        "exit", "exit_group", "futex", "set_tid_address", "set_robust_list", "rseq",
+        "arch_prctl", "prlimit64", "getrlimit", "getrandom",
+        "clock_gettime", "clock_getres", "gettimeofday", "nanosleep",
+        "getpid", "gettid", "getuid", "geteuid", "getgid", "getegid",
+        "ioctl", "fcntl", "readlink", "readlinkat", "execve",
+        "dup", "dup2", "dup3", "pipe", "pipe2", "unlink", "rename", "getcwd"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}
